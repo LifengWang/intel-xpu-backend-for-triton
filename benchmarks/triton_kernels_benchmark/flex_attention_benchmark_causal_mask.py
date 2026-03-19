@@ -1,3 +1,8 @@
+# add these code at the top of file
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+
 # This benchmark requires a Pytorch version with FlexAttention support for XPU available
 from functools import lru_cache
 import os
@@ -105,7 +110,8 @@ def get_sdpa_benchmark(q, k, v, attn_bias, use_causal, sm_scale, H_q, H_kv, D_HE
     if D_HEAD_qk != D_HEAD_v or (provider == 'onednn' and MODE == 'bwd'):
         return None
 
-    backend = SDPBackend.FLASH_ATTENTION if provider == 'sycl-tla' else SDPBackend.OVERRIDEABLE
+    # backend = SDPBackend.FLASH_ATTENTION if provider == 'sycl-tla' else SDPBackend.OVERRIDEABLE
+    backend = SDPBackend.MATH
 
     def sdpa_fn():
         with sdpa_kernel(backends=[backend]):
@@ -177,8 +183,10 @@ if 'B580' in torch.xpu.get_device_name():
             for seq_len in [4096, 8192]  #
         ] if fa_kernel_mode == 'bwd' else [])],
         line_arg='provider',
-        line_vals=['triton', 'sycl-tla', 'onednn'],
-        line_names=['Triton', 'SYCL-TLA', 'OneDNN'],
+        # line_vals=['triton', 'sycl-tla', 'onednn'],
+        # line_names=['Triton', 'SYCL-TLA', 'OneDNN'],
+        line_vals=['triton'],
+        line_names=['Triton'],
         styles=[('green', '-'), ('green', '--'), ('blue', '-'), ('blue', '--')],
         ylabel=['GB/s', 'TFlops'],
         plot_name='flexAttnCausal-performance',
